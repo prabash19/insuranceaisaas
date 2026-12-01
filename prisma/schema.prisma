@@ -79,7 +79,8 @@ model Document {
   errorMessage String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-
+  validationResults         Json?
+  verifiedValidationResults Json?
   @@unique([insurerId, fileHash])
   @@index([status])
   @@index([renewalId])

@@ -21,7 +21,7 @@ export default function DeleteDocumentButton({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const canDelete = !["PROCESSING", "VERIFIED"].includes(status);
+  const canDelete = !["PROCESSING"].includes(status);
 
   async function handleDelete() {
     setLoading(true);
@@ -112,7 +112,7 @@ export default function DeleteDocumentButton({
               </p>
 
               <div className="mt-4 rounded-lg border border-border bg-muted/50 p-3">
-                <p className="break-words text-sm font-medium">
+                <p className="wrap-break-words text-sm font-medium">
                   {documentName}
                 </p>
               </div>

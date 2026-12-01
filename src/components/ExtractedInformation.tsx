@@ -107,7 +107,7 @@ export default function ExtractedInformation({
                 <p className="text-sm text-muted-foreground">{label}</p>
 
                 <p
-                  className={`break-words text-sm font-medium ${
+                  className={`wrap-break-words text-sm font-medium ${
                     value === null || value === "Not found"
                       ? "text-amber-600 dark:text-amber-400"
                       : "text-foreground"

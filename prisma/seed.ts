@@ -10,11 +10,11 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const insurers = [
-    { name: "Insurer A", code: "INS_A" },
-    { name: "Insurer B", code: "INS_B" },
-    { name: "Insurer C", code: "INS_C" },
-    { name: "Insurer D", code: "INS_D" },
-    { name: "Insurer E", code: "INS_E" },
+    { name: "AMI", code: "INS_A" },
+    { name: "AA", code: "INS_B" },
+    { name: "QBE", code: "INS_C" },
+    { name: "TOWER", code: "INS_D" },
+    { name: "SCHS", code: "INS_E" },
   ];
 
   for (const insurer of insurers) {

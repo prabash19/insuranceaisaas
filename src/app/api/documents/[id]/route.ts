@@ -32,22 +32,12 @@ export async function DELETE(
       );
     }
 
-    // Prevent deletion of verified documents
-    if (document.status === "VERIFIED") {
-      return NextResponse.json(
-        {
-          message: "Cannot delete a verified document",
-        },
-        { status: 409 },
-      );
-    }
-
     // Delete database record with an atomic status check
     const deleted = await prisma.document.deleteMany({
       where: {
         id,
         status: {
-          notIn: ["PROCESSING", "VERIFIED"],
+          notIn: ["PROCESSING"],
         },
       },
     });

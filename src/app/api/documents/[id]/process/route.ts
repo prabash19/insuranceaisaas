@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { readDocument } from "@/lib/storage";
 import { extractPDFText } from "@/lib/extraction/pdf";
 import { extractInsuranceData } from "@/lib/extraction/llm";
-
+import { validateRequiredFields } from "@/lib/validation/requiredFields";
 export const runtime = "nodejs";
 
 export async function POST(
@@ -121,6 +121,15 @@ export async function POST(
 
     const extractedData = await extractInsuranceData(pdfResult.text);
 
+    const finalExtractedData = {
+      ...extractedData,
+      warnings: [
+        ...new Set([...extractedData.warnings, ...pdfResult.warnings]),
+      ],
+    };
+
+    // Validate required fields
+    const validationResults = validateRequiredFields(finalExtractedData);
     const llmProcessingTime = Date.now() - llmStartTime;
 
     // 8. Save extracted JSON
@@ -129,10 +138,14 @@ export async function POST(
     await prisma.document.update({
       where: { id },
       data: {
-        extractedData,
+        extractedData: finalExtractedData,
         extractedAt: new Date(),
         extractionModel: process.env.OPENAI_MODEL,
-        status: "EXTRACTED",
+        validationResults,
+        status:
+          !validationResults.isValid || finalExtractedData.warnings.length > 0
+            ? "REQUIRES_REVIEW"
+            : "EXTRACTED",
         errorMessage: null,
       },
     });
@@ -142,7 +155,8 @@ export async function POST(
       success: true,
       message: "Document processed successfully",
       documentId: id,
-      extractedData,
+      extractedData: finalExtractedData,
+      validationResults,
       metrics: {
         pdfProcessingTime,
         llmProcessingTime,
