@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  EXTRACTED
+  REQUIRES_REVIEW
+  VERIFIED
+  FAILED
+  OCR_REQUIRED
+}
+
+enum DocumentType {
+  UNKNOWN
+  DIGITAL
+  SCANNED
+  MIXED
+}
+
+enum RenewalStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+model Insurer {
+  id        String     @id @default(uuid())
+  name      String
+  code      String     @unique
+  documents Document[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Renewal {
+  id        String        @id @default(uuid())
+  reference String        @unique
+  status    RenewalStatus @default(PENDING)
+  documents Document[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model Document {
+  id           String @id @default(uuid())
+  fileName     String
+  originalName String
+  filePath     String
+  fileSize     Int
+  mimeType     String
+  fileHash     String
+
+  status       DocumentStatus @default(UPLOADED)
+  documentType DocumentType   @default(UNKNOWN)
+
+  insurerId String
+  insurer   Insurer @relation(fields: [insurerId], references: [id])
+
+  renewalId String?
+  renewal   Renewal? @relation(fields: [renewalId], references: [id])
+
+  rawText         String?   @db.Text
+  pageCount       Int?
+  extractedData   Json?
+  extractedAt     DateTime?
+  extractionModel String?
+
+  verifiedData Json?
+  verifiedAt   DateTime?
+
+  errorMessage String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([insurerId, fileHash])
+  @@index([status])
+  @@index([renewalId])
+}
